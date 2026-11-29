@@ -97,6 +97,7 @@ export function useLibrarySearch(filters: Filters, setAnnounce: (message: string
 
   function newQuestion() {
     setMode("ask");
+    setQuery("");
     setConversationId(null);
   }
 

@@ -95,24 +95,6 @@
   color: var(--ink);
 }
 
-.date-fields {
-  display: grid;
-  gap: 8px;
-}
-
-.date-fields label {
-  display: grid;
-  gap: 4px;
-  font-size: 13px;
-  color: var(--ink-muted);
-}
-
-.date-fields input {
-  padding: 8px;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-}
-
 .inline-create {
   display: flex;
   gap: 6px;
@@ -188,10 +170,6 @@
 
 details[open] > .rail-disclosure svg:last-child {
   transform: rotate(180deg);
-}
-
-.rail-disclosure + .date-fields {
-  padding: 8px;
 }
 
 .rail-item > input {

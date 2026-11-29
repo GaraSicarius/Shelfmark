@@ -82,7 +82,12 @@ export default function HomePage() {
         setAnnounce("Collection deleted.");
       }}
       onOpenConversation={openConversation}
-      onNewQuestion={newQuestion}
+      onNewQuestion={() => {
+        newQuestion();
+        filtersDialogRef.current?.close();
+        setFiltersOpen(false);
+        searchRef.current?.focus();
+      }}
     />
   );
 

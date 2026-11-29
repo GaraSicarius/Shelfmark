@@ -1,0 +1,62 @@
+.saved-calendar {
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.calendar-header,
+.calendar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.calendar-header strong {
+  font-size: 13px;
+  text-align: center;
+}
+
+.calendar-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-block: 6px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.calendar-days span {
+  color: var(--ink-muted);
+  padding-bottom: 4px;
+}
+
+.calendar-days button {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+}
+
+.calendar-days button:hover,
+.calendar-days button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--action);
+}
+
+.calendar-days button[aria-current="date"] {
+  box-shadow: inset 0 0 0 1px var(--action);
+}
+
+.calendar-days button[data-endpoint] {
+  background: var(--action);
+  color: var(--surface);
+}
+
+.calendar-footer {
+  min-height: 28px;
+  color: var(--ink-muted);
+  font-size: 11px;
+}
