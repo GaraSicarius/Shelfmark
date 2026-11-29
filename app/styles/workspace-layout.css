@@ -1,6 +1,10 @@
 /* ---------- header ---------- */
 
 .app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: var(--header-height);
   display: flex;
   align-items: center;
   gap: 16px;
@@ -25,22 +29,33 @@
 
 .app-body {
   display: grid;
-  grid-template-columns: 232px 1fr auto;
-  min-height: calc(100dvh - 57px);
+  grid-template-columns: 240px minmax(0, 1fr) auto;
+  min-height: calc(100dvh - var(--header-height));
 }
 
 .rail {
   border-right: 1px solid var(--rule);
   padding: 16px 0;
   align-self: start;
+  height: calc(100dvh - var(--header-height));
+  background: #faf8ff;
   position: sticky;
-  top: 0;
-  max-height: calc(100dvh - 57px);
+  top: var(--header-height);
   overflow-y: auto;
 }
 
 .main {
-  padding: 20px 24px 64px;
+  width: min(100%, 1080px);
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 56px) 64px;
   min-width: 0;
 }
 
+
+
+.workspace-title {
+  margin: 0 0 22px;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}

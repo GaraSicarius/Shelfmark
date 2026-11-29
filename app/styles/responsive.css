@@ -10,7 +10,7 @@
   }
 
   .app-body {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .panel {
@@ -38,7 +38,7 @@
 
 @media (max-width: 699px) {
   .app-body {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .panel {
@@ -47,7 +47,7 @@
   }
 
   .main {
-    padding: 16px 16px 64px;
+    padding: 28px 16px 64px;
   }
 
   .app-header {

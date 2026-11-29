@@ -1,15 +1,15 @@
 /* ---------- side panel ---------- */
 
 .panel {
-  width: 440px;
+  width: clamp(320px, 30vw, 440px);
   max-width: 100%;
   background: var(--surface);
   border-left: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - 57px);
+  height: calc(100dvh - var(--header-height));
   position: sticky;
-  top: 57px;
+  top: var(--header-height);
   overflow-y: auto;
   animation: panel-slide 0.16s ease-out;
 }

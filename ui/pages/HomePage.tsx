@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, SlidersHorizontal } from "lucide-react";
+import { BookOpen, Plus, SlidersHorizontal } from "lucide-react";
 import Brand from "@/components/Brand";
 import { useEffect, useRef, useState } from "react";
 import { deleteCollection, saveCollection } from "@/data/tabLibrary";
@@ -102,16 +102,6 @@ export default function HomePage() {
           <SlidersHorizontal size={15} /> Filters
         </button>
         <Brand />
-        <nav className="header-nav" aria-label="Workspace views">
-          <button type="button" aria-pressed={mode === "find"} onClick={() => {
-            setMode("find");
-            searchRef.current?.focus();
-          }}>Find</button>
-          <button type="button" aria-pressed={mode === "ask"} onClick={() => {
-            setMode("ask");
-            searchRef.current?.focus();
-          }}>Ask</button>
-        </nav>
         <button type="button" className="btn primary" onClick={() => setSaveOpen(true)}>
           <Plus size={16} /> Save
         </button>
@@ -123,6 +113,7 @@ export default function HomePage() {
         </nav>
 
         <main className="main">
+          <h1 className="workspace-title">{collectionName ?? "Your library"}</h1>
           <SearchBar
             mode={mode}
             setMode={setMode}
@@ -175,6 +166,7 @@ export default function HomePage() {
             )
           ) : visibleBookmarks.length === 0 ? (
             <div className="empty-state">
+              <BookOpen className="empty-icon" size={28} aria-hidden="true" />
               <h2>
                 {empty ? "Your library is empty" : "Nothing matches these filters"}
               </h2>
@@ -248,7 +240,10 @@ export default function HomePage() {
         onClose={() => setFiltersOpen(false)}
         onCancel={() => setFiltersOpen(false)}
       >
-        <div className="dialog-inner">{rail}</div>
+        <div className="dialog-inner">
+          <button type="button" className="btn" onClick={() => setFiltersOpen(false)}>Done</button>
+          {rail}
+        </div>
       </dialog>
 
       <div aria-live="polite" className="visually-hidden">

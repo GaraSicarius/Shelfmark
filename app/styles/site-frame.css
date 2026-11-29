@@ -1,25 +1,10 @@
 body {
   min-height: 100dvh;
-  padding: clamp(8px, 3vw, 48px);
-  background: conic-gradient(var(--paper) 25%, var(--action) 0 50%, var(--paper) 0 75%, var(--action) 0)
-    center / 100vw 100dvh fixed;
 }
 
 .site-frame {
-  max-width: 1600px;
-  margin-inline: auto;
-  border-radius: clamp(16px, 2vw, 32px);
+  min-height: 100dvh;
   background: var(--surface);
-  box-shadow: 0 12px 52px rgb(50 16 95 / 0.13);
-}
-
-.site-frame .app-header {
-  position: relative;
-  border-radius: inherit;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  padding-inline: clamp(12px, 3vw, 44px);
-  min-height: 64px;
 }
 
 .brand {
@@ -31,52 +16,14 @@ body {
 }
 
 .app-header .btn {
-  border-radius: 999px;
+  justify-content: center;
+  min-height: 40px;
   text-decoration: none;
 }
 
-.header-nav {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 12px;
-}
-
-.header-nav button {
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  padding: 8px 18px;
-}
-
-.header-nav button:hover,
-.header-nav button[aria-pressed="true"] {
-  background: var(--paper);
-  color: var(--action);
-}
-
-.workspace-frame .app-body {
-  min-height: min(680px, 72dvh);
-}
-
-.workspace-frame .main {
-  padding-top: clamp(22px, 3vw, 46px);
-}
-
 @media (max-width: 699px) {
-  .header-nav {
-    display: none;
-  }
-
   .brand {
     gap: 5px;
     font-size: 16px;
-  }
-}
-
-@media (min-width: 1100px) {
-  .app-header .filters-open {
-    display: none;
   }
 }

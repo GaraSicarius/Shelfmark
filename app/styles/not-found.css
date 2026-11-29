@@ -90,11 +90,11 @@
   background: #e9ddfb;
 }
 
-body:has(.missing-frame) {
-  display: grid;
-  align-items: center;
+.missing-frame {
+  display: flex;
+  flex-direction: column;
 }
 
-.missing-frame {
-  width: 100%;
+.missing-content {
+  margin-block: auto;
 }
