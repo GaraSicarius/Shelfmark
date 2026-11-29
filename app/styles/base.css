@@ -1,20 +1,20 @@
 :root {
-  --paper: #f1f3ef;
+  --paper: #f3f1fa;
   --surface: #ffffff;
-  --ink: #18232a;
-  --ink-muted: #55636b;
-  --rule: #d5dbd6;
-  --action: #1d5c6e;
-  --action-hover: #164a59;
-  --mark: #f3dd6b;
-  --mark-strong: #e5c640;
+  --ink: #271c38;
+  --ink-muted: #594e67;
+  --rule: #e4dcec;
+  --action: #5900e8;
+  --action-hover: #4500b6;
+  --mark: #ffe2c7;
+  --mark-strong: #ffc18e;
   --ready: #2f7a4f;
   --processing: #2c5fa8;
   --pending: #6b7780;
   --failed: #a63a2b;
   --conflict: #9a5410;
-  --radius-control: 6px;
-  --radius-panel: 10px;
+  --radius-control: 10px;
+  --radius-panel: 16px;
   --shadow-dialog: 0 8px 30px rgb(24 35 42 / 0.18);
 }
 
@@ -30,7 +30,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-ui), "Public Sans", system-ui, sans-serif;
+  font-family: var(--font-ui), "DM Sans", system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.45;
   caret-color: var(--action);

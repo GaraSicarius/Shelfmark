@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
+import Brand from "@/components/Brand";
 import { useEffect, useRef, useState } from "react";
 import { deleteCollection, saveCollection } from "@/data/tabLibrary";
 import { useLibrary } from "@/data/useLibrary";
@@ -91,7 +91,7 @@ export default function HomePage() {
   const submitBusy = mode === "ask" && askLoading;
 
   return (
-    <>
+    <div className="site-frame workspace-frame">
       <header className="app-header">
         <button
           type="button"
@@ -101,9 +101,17 @@ export default function HomePage() {
         >
           <SlidersHorizontal size={15} /> Filters
         </button>
-        <Link className="brand" href="/">
-          Shelfmark
-        </Link>
+        <Brand />
+        <nav className="header-nav" aria-label="Workspace views">
+          <button type="button" aria-pressed={mode === "find"} onClick={() => {
+            setMode("find");
+            searchRef.current?.focus();
+          }}>Find</button>
+          <button type="button" aria-pressed={mode === "ask"} onClick={() => {
+            setMode("ask");
+            searchRef.current?.focus();
+          }}>Ask</button>
+        </nav>
         <button type="button" className="btn primary" onClick={() => setSaveOpen(true)}>
           <Plus size={16} /> Save
         </button>
@@ -246,6 +254,6 @@ export default function HomePage() {
       <div aria-live="polite" className="visually-hidden">
         {announce}
       </div>
-    </>
+    </div>
   );
 }

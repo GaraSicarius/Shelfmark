@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import { DM_Sans, Source_Serif_4 } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const publicSans = Public_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-ui",
 });
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${publicSans.variable} ${sourceSerif.variable}`}>{children}</body>
+      <body className={`${dmSans.variable} ${sourceSerif.variable}`}>{children}</body>
     </html>
   );
 }
