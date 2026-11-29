@@ -11,8 +11,8 @@ vi.mock("@/lib/ai", async () => {
 });
 
 import { embedTexts } from "@/lib/ai";
-import { deleteBookmark } from "@/lib/bookmarks";
-import { retrievePassages } from "@/lib/retrieval";
+import { deleteBookmark } from "@/data/bookmarks";
+import { retrievePassages } from "@/data/retrieval";
 import {
   createCollection,
   createUser,

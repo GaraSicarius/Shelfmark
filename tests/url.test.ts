@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createBookmark } from "@/lib/bookmarks";
+import { createBookmark } from "@/data/bookmarks";
 import { normalizeUrl } from "@/lib/url";
 import { createUser } from "./helpers";
 

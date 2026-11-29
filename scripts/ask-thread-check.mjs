@@ -8,11 +8,10 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
+import { saveText } from "./e2e-client.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const OUT = path.resolve(".data/evidence/screens");
-const EMAIL = `thread-${Date.now()}@test.dev`;
-const PASSWORD = "thread-check-pass-123";
 
 const results = [];
 function check(name, ok, extra = "") {
@@ -28,46 +27,15 @@ async function probe(fn) {
   }
 }
 
-async function api(pathname, { method = "GET", body, cookie } = {}) {
-  return fetch(`${BASE}${pathname}`, {
-    method,
-    headers: {
-      ...(body ? { "content-type": "application/json" } : {}),
-      ...(cookie ? { cookie } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-}
-
-function sessionCookie(res) {
-  const raw = res.headers.get("set-cookie") ?? "";
-  const match = /session=([^;]+)/.exec(raw);
-  if (!match) throw new Error("signup did not set a session cookie");
-  return `session=${match[1]}`;
-}
-
-async function seed(cookie) {
-  const res = await api("/api/bookmarks", {
-    method: "POST",
-    cookie,
-    body: {
+async function seed(page) {
+  await saveText(page, {
       title: "Bread fermentation notes",
       text: [
         "Sourdough bulk fermentation is the first rise after mixing, and its length depends mostly on dough temperature and starter activity. At a warm 26-28°C, bulk fermentation typically takes 3 to 4 hours. In a cooler kitchen around 21°C, expect 5 to 7 hours, and cold doughs can need 8 hours or more.",
         "Look for signs rather than the clock: the dough should grow by about 30-50%, feel airy and slightly domed, and show bubbles along the sides of the container. Under-fermented dough feels dense and tight; over-fermented dough is slack, sticky, and smells sharply sour.",
         "Many bakers use coil folds or stretch-and-folds every 30-45 minutes during the first half of bulk to build strength. If your kitchen is cold, keep the dough in a slightly warm oven with the light on to hold the dough around 24-26°C.",
       ].join("\n\n"),
-    },
-  }).then((r) => r.json());
-  const id = res.bookmark.id;
-
-  for (let i = 0; i < 90; i++) {
-    const one = await api(`/api/bookmarks/${id}`, { cookie }).then((r) => r.json());
-    if (one.bookmark.status === "ready") return id;
-    if (one.bookmark.status === "failed") throw new Error(`bookmark failed: ${one.bookmark.error}`);
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error("bookmark did not become ready in time");
+  });
 }
 
 async function shot(page, name) {
@@ -89,24 +57,13 @@ async function waitForAnswer(page, index) {
 async function main() {
   await mkdir(OUT, { recursive: true });
 
-  const signup = await api("/api/auth/signup", {
-    method: "POST",
-    body: { email: EMAIL, password: PASSWORD },
-  });
-  if (!signup.ok) throw new Error(`signup failed: HTTP ${signup.status}`);
-  const cookie = sessionCookie(signup);
-  await seed(cookie);
-  console.log(`seeded user ${EMAIL} with 1 ready bookmark`);
-
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
   try {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    await context.addCookies([
-      { name: "session", value: cookie.split("=")[1], url: BASE },
-    ]);
     const page = await context.newPage();
 
     await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+    await seed(page);
     await page.waitForSelector(".rows .row-title", { timeout: 60_000 });
     await page.locator(".mode-switch label", { hasText: "Ask" }).click();
 

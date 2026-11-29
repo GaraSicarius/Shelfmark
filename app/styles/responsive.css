@@ -1,0 +1,88 @@
+/* ---------- responsive ---------- */
+
+@media (max-width: 1099px) {
+  .rail {
+    display: none;
+  }
+
+  .filters-open {
+    display: inline-flex;
+  }
+
+  .app-body {
+    grid-template-columns: 1fr auto;
+  }
+
+  .panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    height: auto;
+    z-index: 30;
+    background: var(--surface);
+    box-shadow: var(--shadow-dialog);
+  }
+
+  .panel-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    border: none;
+    padding: 0;
+    background: rgb(24 35 42 / 0.4);
+    cursor: default;
+  }
+}
+
+@media (max-width: 699px) {
+  .app-body {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    left: 0;
+    width: 100%;
+  }
+
+  .main {
+    padding: 16px 16px 64px;
+  }
+
+  .app-header {
+    gap: 8px;
+    padding: 10px 12px;
+  }
+
+  .app-header .btn {
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .row-title {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .passage.cited,
+  .capture-text mark.sweep,
+  .skeleton .sk,
+  .panel,
+  .spin {
+    animation: none;
+  }
+
+  .exchange-chevron {
+    transition: none;
+  }
+
+  * {
+    scroll-behavior: auto;
+  }
+}

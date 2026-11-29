@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, ApiError, type Bookmark, type Collection } from "./api";
+import { ApiError, type Bookmark, type Collection } from "@/data/api";
+
+import { saveBookmark } from "@/data/tabBookmarks";
 
 export default function SaveDialog({
   open,
@@ -73,11 +75,7 @@ export default function SaveDialog({
           };
     setBusy(true);
     try {
-      const res = await api<{ bookmark: Bookmark }>("/api/bookmarks", {
-        method: "POST",
-        body: JSON.stringify(body),
-      });
-      onSaved(res.bookmark);
+      onSaved(await saveBookmark(body));
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         const existing = (err.details as { bookmark?: Bookmark } | undefined)?.bookmark;
@@ -120,7 +118,7 @@ export default function SaveDialog({
             Paste text
           </button>
         </div>
-        <form className="dialog-form" onSubmit={submit}>
+        <form className="dialog-form" autoComplete="off" onSubmit={submit}>
           {tab === "url" ? (
             <>
               <label>

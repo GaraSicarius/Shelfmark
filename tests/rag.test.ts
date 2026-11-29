@@ -42,8 +42,9 @@ vi.mock("@/lib/ai", async () => {
   };
 });
 
-import { deleteBookmark } from "@/lib/bookmarks";
-import { ask, buildSystemPrompt, readConversation } from "@/lib/rag";
+import { deleteBookmark } from "@/data/bookmarks";
+import { ask, buildSystemPrompt } from "@/lib/rag";
+import { readConversation } from "@/data/conversations";
 import { createUser, saveReadyText } from "./helpers";
 
 const docText =

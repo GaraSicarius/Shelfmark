@@ -1,13 +1,15 @@
 # Evaluation
 
+The results below are historical measurements of the former database-backed implementation. The public app uses local keyword retrieval and bounded, stateless Ask. Use the browser checks in the [README](../README.md#verify-before-publishing) for the current app.
+
 A small, fixed evaluation set for Find (retrieval) and Ask (retrieval + grounded generation). Results below are raw observations from one run; no accuracy scores are claimed.
 
 - Fixtures: [`eval/fixtures.json`](../eval/fixtures.json): 7 short, fictional documents written for testing (two certifications, one free course, two articles that disagree on chunk size, one unrelated recipe, and one note containing a prompt-injection line), plus 6 Find queries and 7 Ask questions.
-- Harness: [`eval/run.mjs`](../eval/run.mjs). It signs up a fresh throwaway account on a running server, saves the fixtures as pasted text, waits for indexing, runs every query, and writes `.data/evidence/eval-results.json`.
+- Harness: [`eval/run.mjs`](../eval/run.mjs). The runner now uses a disposable browser tab. It saves the fixtures as pasted text, runs every query, and writes `.data/evidence/eval-results.json`.
 
 ```bash
 npm run dev                                   # terminal 1
-BASE_URL=http://localhost:3000 node eval/run.mjs   # terminal 2
+BASE_URL=http://127.0.0.1:3000 node eval/run.mjs   # terminal 2
 ```
 
 ## Run recorded here

@@ -1,94 +1,74 @@
-# Shelfmark: bookmark research assistant
+# Shelfmark
 
-Save public web pages or pasted text, rediscover them with loose wording (**Find**), and ask questions answered only from your saved passages, with citations that open the exact supporting text (**Ask**).
+Save a public webpage or pasted text, find it again, and ask questions about the passages you saved. Shelfmark opens directly without an account.
 
-- Product scope: [PRODUCT.md](PRODUCT.md) · Interface: [DESIGN.md](DESIGN.md)
-- Data model and pipeline: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Endpoints: [docs/API.md](docs/API.md)
-- Evaluation set and observed results: [docs/EVALUATION.md](docs/EVALUATION.md)
-- The previous Vite placeholder is preserved in [`legacy-starter/`](legacy-starter/) and is not part of the app.
+## What stays in this tab
 
-Stack: Next.js 16 (App Router, route handlers), TypeScript, PostgreSQL + pgvector (embedded PGlite locally), Vercel AI SDK 7 — Google Gemini by default, Vercel AI Gateway as an alternative provider.
+Each tab starts empty and keeps its bookmarks, collections, tags, and conversations in page memory. Opening another tab, duplicating the tab, refreshing, or closing it gives you a fresh library. Switching between open tabs keeps each active library intact.
 
-## Prerequisites
+**Restore closed tab** can reopen the URL. Shelfmark has no saved library for the browser to reload. A browser may also resume a live page from its back/forward cache, so Shelfmark forces a fresh load when it receives a cached-page restore event. Browsers control tab restoration and memory reclamation. Closing a tab does not guarantee immediate erasure of browser or operating-system memory. [MDN on page restore events](https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event)
 
-- **Node.js 22.18 or newer**: `npm run db:migrate` runs a `.ts` file with Node's built-in type stripping. Developed on Node 26.8.
-- npm (versions are pinned in `package-lock.json`).
-- Optional: a **Gemini API key** from https://aistudio.google.com/apikey (free tier available, no card needed). Without it, the app still saves, indexes (keyword-only) and runs Find, but Ask returns `503 ai_unavailable` along with the passages it would have used. A **Vercel AI Gateway key** works instead if you prefer that provider.
-- Optional: a PostgreSQL 15+ database with the `vector` extension available. Without `DATABASE_URL`, the app uses embedded PGlite and needs no database server.
+Pasted saves, edits, deletes, and keyword Find run locally. Saving a URL sends the URL to Shelfmark for extraction. Ask sends the question, the previous question in that thread when applicable, and up to six matching passages with source titles, domains, and capture dates. The configured model provider receives that material. Shelfmark keeps the answer and source links in the tab and does not save visitor content on the server.
 
-## Setup
+## Run locally
 
-```bash
-npm install
-cp .env.example .env.local        # then edit .env.local
-npm run db:migrate                # optional: migrations also run automatically on first request
-npm run dev                       # http://localhost:3000
+Use Node.js 22.18 or newer.
+
+```sh
+npm ci
+npm run dev
 ```
 
-Open http://localhost:3000, create an account on the sign-in page, and use **Save** to add a URL or pasted text.
+Open http://127.0.0.1:3000. Save and Find work with no environment variables. Ask can show matching passages when generation is unavailable and reports insufficient evidence when it finds none.
 
-## Environment variables
+## Vercel environment variables
 
-Set in `.env.local` (git-ignored). Next.js loads it automatically, and `npm run db:migrate` loads it via `--env-file-if-exists`.
+The public deployment requires no database connection or access gateway. In **Project Settings → Environment Variables**, add the following only if you want to enable AI generation. Use server-side values without the `NEXT_PUBLIC_` prefix. Environment changes apply to the next deployment. [Vercel environment variables](https://vercel.com/docs/environment-variables)
 
-| Variable | Required | Default | Purpose |
-|---|---|---|---|
-| `GOOGLE_GENERATIVE_AI_API_KEY` | no | unset | Gemini key. Enables embeddings (`gemini-embedding-001`, 1536 dims) and answer generation. Server-only, never sent to the browser. `GEMINI_API_KEY` is also accepted. |
-| `AI_GATEWAY_API_KEY` | no | unset | Alternative provider, used only when no Gemini key is set. On Vercel, `VERCEL_OIDC_TOKEN` also works. |
-| `AI_MODEL` | no | `gemini-3.5-flash-lite` (or `openai/gpt-5.4-mini` on the gateway) | Chat model used for Ask answers. |
-| `DATABASE_URL` | no | unset | PostgreSQL connection string. When set, PGlite is not used. |
-| `PGLITE_DIR` | no | `./.data/pglite` | Where the embedded database is stored when `DATABASE_URL` is unset. |
+| Variable | Value |
+| --- | --- |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key. Use this or an AI Gateway key. |
+| `AI_GATEWAY_API_KEY` | Optional alternative to Gemini. Gateway OIDC is also supported where configured. |
+| `AI_MODEL` | Optional. Defaults to `gemini-3.5-flash-lite` with Gemini or `openai/gpt-5.4-mini` with AI Gateway. |
+| `UPSTASH_REDIS_REST_URL` | REST endpoint of an Upstash Redis database used for the shared AI counter. |
+| `UPSTASH_REDIS_REST_TOKEN` | Write-capable REST token for that database. |
+| `SHELFMARK_AI_DAILY_LIMIT` | Optional whole number from 1 to 200. Defaults to 30 model calls per UTC day across instances sharing the same Redis database. |
 
-## Database migrations
+AI stays disabled without quota credentials, and quota service failures block model calls. Redis stores only the date and count. The counter resets at midnight UTC and every reserved call counts, including provider failures. Each call allows up to six 1,000-character passages and 1,200 output tokens, with a 20-second deadline and no automatic model retries. Set a provider-side spending limit where available for a separate billing safeguard. [Upstash REST credentials](https://upstash.com/docs/redis/features/restapi)
 
-SQL migrations live in `db/migrations/` and are applied in filename order. Applied versions are recorded in `schema_migrations`.
+Use the same values in `.env.local` for local AI testing. Leave the paid configuration off Preview unless you want those builds to run it too. Previews using the same Redis database share its daily budget.
 
-- They run automatically the first time the server touches the database.
-- `npm run db:migrate` applies them explicitly (use it in deploy pipelines against `DATABASE_URL`).
-- The first migration runs `CREATE EXTENSION IF NOT EXISTS vector`. On managed Postgres, the role needs permission to create it, or an admin must enable it first.
+## Existing data
 
-## Commands
+The public app has no database-backed library routes. Existing database files, rows, and migrations stay intact and are excluded from the public UI. Keep the database or its backup separately. There is no public data migration. The existing migration command and database tests are retained for legacy data maintenance.
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Development server on port 3000 |
-| `npm run build` / `npm start` | Production build / serve it |
-| `npm test` | Vitest suite (chunking, URL safety, retrieval on real PGlite + pgvector, RAG prompt/validation with a mocked model, ownership, processing) |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run lint` | ESLint |
-| `npm run db:migrate` | Apply pending migrations |
-| `BASE_URL=http://localhost:3000 node eval/run.mjs` | Evaluation harness (needs a running server) → `.data/evidence/eval-results.json` |
-| `node scripts/screenshots.mjs` | Desktop + mobile screenshots (needs a running server and `npx playwright install chromium`) → `.data/evidence/screens/` |
-| `node scripts/e2e-flows.mjs` | End-to-end API checks for persistence, failure/retry, delete and isolation (needs a running server) → `.data/evidence/e2e-flows.txt` |
+## Verify before publishing
 
-The eval, screenshot and e2e scripts create throwaway accounts with clearly labelled test content in whichever database the server uses.
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+```
 
-## Troubleshooting
+With `npm run dev` running in another terminal:
 
-- **Ask says "AI is not configured"**: neither `GOOGLE_GENERATIVE_AI_API_KEY` nor `AI_GATEWAY_API_KEY` is set. Add one to `.env.local` and restart `npm run dev`. If a key is set but Ask still returns 503, the provider call failed (wrong key, model id or quota); the server log shows `[shelfmark] AI request failed`.
-- **The key works but AI calls fail with `customer_verification_required`**: Vercel requires a credit card on file to unlock even the free monthly AI Gateway credits — add one at https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai. No purchase is needed. Until then, saving and keyword Find keep working (bookmarks just index without embeddings).
-- **Find says meaning-based matching is off**: same cause. Bookmarks saved before a key was added only have keyword passages. Re-process them with `POST /api/bookmarks/:id/retry` (the UI offers Retry only for failed items) or save them again.
-- **A URL ends in "failed"**: the message explains why. Private/loopback/metadata addresses, non-80/443 ports, logins/paywalls (401/402/403), non-HTML content, pages over 3 MB, more than 5 redirects, and fetches over 10 s are all refused. Pages with under 200 characters of readable text also fail. Open the bookmark and use **Paste text** to supply the content yourself; the app never bypasses access restrictions.
-- **Bookmarks stuck in "pending" or "processing"**: jobs run in the server process. If it restarted mid-job, loading the library re-queues pending items older than 1 minute and processing items older than 5 minutes.
-- **`db:migrate` hangs or errors with PGlite while the dev server runs**: PGlite is single-process. Stop `npm run dev` first, or skip the command, since the server migrates on start.
-- **Port 3000 already in use**: another `next dev` is running. Stop it, or run `npx next dev -p 3001`.
-- **Reset local data**: stop the server and delete the `.data/pglite` directory. This erases all local accounts and bookmarks.
+```sh
+node scripts/e2e-flows.mjs http://127.0.0.1:3000
+```
 
-## Deployment (prepared, not performed)
+The browser check uses two tabs and a stubbed model reply to verify isolation, citations, edits, deletion and conversation history. To check live AI after configuring a model and quota service, open two tabs and save different passages. Run Find and Ask in each, open a citation, and verify that a third tab starts empty.
 
-Public deployment and paid resources need explicit authorization; nothing has been deployed. When approved, deploy to Vercel:
+After reviewing, configure the desired environments in Vercel and publish the reviewed code when ready. If the existing project has deployment protection enabled on the production domain, adjust that setting only when you intend to make the new version public. Keep any older deployment with database-backed library routes private.
 
-1. Provision PostgreSQL with pgvector (e.g. Neon via the Vercel Marketplace) and set `DATABASE_URL`.
-2. Set `GOOGLE_GENERATIVE_AI_API_KEY` (or `AI_GATEWAY_API_KEY` / Vercel OIDC for the gateway) and optionally `AI_MODEL`.
-3. Run `npm run db:migrate` once against the production database, or let the first request apply migrations.
-4. `vercel deploy`, then sign up and save a test page on the preview URL.
+## Where to work
 
-Production caveats (documented `shortcut:` comments in the code):
+- `ui/pages/` contains screens and `app/` contains the Next.js route entry points and styles.
+- `components/` contains shared UI.
+- `data/tab*.ts` contains the browser library, saving, search, and history.
+- `lib/` contains shared processing, extraction, AI, and request validation.
 
-- **Background processing is in-process** (`lib/jobs.ts`): a bounded queue (concurrency 2) kept alive with Next's `after()`. That is acceptable for a single instance; for multi-instance or long-running ingestion, move it to a durable queue (e.g. Vercel Queues or Workflow). Stale jobs are re-queued when the library loads.
-- **Login rate limiting is in memory** (`lib/auth.ts`): per instance only. Use Redis or the database for a shared limit.
-- Embedded PGlite is for local use only. Serverless deployments must use `DATABASE_URL`.
+Before adding a file, check for an existing home. Give each authored file one job and keep it under 300 lines. Dependency lockfiles are generated by npm.
 
-## Known limitations
-
-See [docs/EVALUATION.md](docs/EVALUATION.md) for details. In short: semantic retrieval and answer generation are verified live against Gemini; the keyword branch can still retrieve a passage on a single incidental shared word, so loosely related sources occasionally appear in results and prompts. Deferred features (browser extension, social-media imports, video transcription, autonomous browsing) are listed in [PRODUCT.md](PRODUCT.md).
+See [architecture](docs/ARCHITECTURE.md), [public API](docs/API.md), and [evaluation](docs/EVALUATION.md).

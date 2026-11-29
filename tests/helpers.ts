@@ -1,8 +1,7 @@
-import { hashPassword } from "@/lib/auth";
-import { createBookmark, type CreateBookmarkInput } from "@/lib/bookmarks";
-import { query } from "@/lib/db";
+import { createBookmark, type CreateBookmarkInput } from "@/data/bookmarks";
+import { query } from "@/data/db";
 import { processBookmark } from "@/lib/jobs";
-import { getBookmarkRow } from "@/lib/library";
+import { getBookmarkRow } from "@/data/library";
 import type { BookmarkRow } from "@/lib/serialize";
 
 let counter = 0;
@@ -11,7 +10,7 @@ export async function createUser(email?: string): Promise<{ id: string; email: s
   const address = email ?? `user${++counter}-${Date.now()}@test.dev`;
   const rows = await query<{ id: string; email: string }>(
     "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING id, email",
-    [address.toLowerCase(), hashPassword("password-123")],
+    [address.toLowerCase(), "unused"],
   );
   return rows[0];
 }

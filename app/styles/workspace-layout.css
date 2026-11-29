@@ -1,0 +1,46 @@
+/* ---------- header ---------- */
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.brand {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: none;
+  margin-right: auto;
+}
+
+.filters-open {
+  display: none;
+}
+
+/* ---------- layout ---------- */
+
+.app-body {
+  display: grid;
+  grid-template-columns: 232px 1fr auto;
+  min-height: calc(100dvh - 57px);
+}
+
+.rail {
+  border-right: 1px solid var(--rule);
+  padding: 16px 0;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  max-height: calc(100dvh - 57px);
+  overflow-y: auto;
+}
+
+.main {
+  padding: 20px 24px 64px;
+  min-width: 0;
+}
+

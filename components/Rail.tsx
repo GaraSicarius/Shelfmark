@@ -2,8 +2,9 @@
 
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import type { Collection, ConversationSummary, Tag } from "./api";
-import type { Filters, Mode } from "./types";
+import type { Collection, ConversationSummary, Tag } from "@/data/api";
+import type { Filters, Mode } from "@/data/libraryState";
+import RecentQuestions from "./RecentQuestions";
 
 interface RailProps {
   collections: Collection[];
@@ -291,30 +292,7 @@ export default function Rail({
         </div>
       </div>
 
-      <div className="rail-section">
-        <h2 className="rail-heading">Recent questions</h2>
-        <ul className="rail-list">
-          {conversations.slice(0, 8).map((c) => (
-            <li className="rail-item" key={c.id}>
-              <button
-                type="button"
-                className="rail-link"
-                onClick={() => onOpenConversation(c.id)}
-              >
-                <span className="rail-name">{c.title ?? "Question"}</span>
-              </button>
-            </li>
-          ))}
-          {conversations.length === 0 ? (
-            <li>
-              <p className="rail-note">Questions you ask appear here.</p>
-            </li>
-          ) : null}
-        </ul>
-        <button type="button" className="btn ghost small" onClick={onNewQuestion}>
-          New question
-        </button>
-      </div>
+      <RecentQuestions {...{ conversations, onOpenConversation, onNewQuestion }} />
     </div>
   );
 }

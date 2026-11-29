@@ -1,0 +1,89 @@
+/* ---------- dialogs ---------- */
+
+dialog {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0;
+  box-shadow: var(--shadow-dialog);
+  max-width: min(560px, calc(100vw - 32px));
+  width: 560px;
+}
+
+dialog::backdrop {
+  background: rgb(24 35 42 / 0.4);
+}
+
+.dialog-inner {
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.dialog-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.dialog-tabs button {
+  padding: 8px 12px;
+  border: none;
+  background: none;
+  color: var(--ink-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.dialog-tabs button[aria-selected="true"] {
+  color: var(--ink);
+  border-bottom-color: var(--action);
+  font-weight: 650;
+}
+
+.dialog-form {
+  display: grid;
+  gap: 12px;
+}
+
+.dialog-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.dialog-form input,
+.dialog-form textarea,
+.dialog-form select {
+  padding: 8px 10px;
+}
+
+.dialog-form textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.dialog-note {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirm-text {
+  margin: 0;
+}
+

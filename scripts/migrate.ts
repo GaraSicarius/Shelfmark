@@ -1,4 +1,4 @@
-import { closeDb, runMigrations } from "../lib/db.ts";
+import { closeDb, runMigrations } from "../data/db.ts";
 
 runMigrations()
   .then(() => closeDb())

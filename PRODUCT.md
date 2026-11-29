@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Next.js 16 (App Router, Route Handlers) with TypeScript, PostgreSQL with pgvector (embedded PGlite locally, any pgvector Postgres in production), Vercel AI SDK, Google Gemini by default (Vercel AI Gateway as an alternative). See `docs/ARCHITECTURE.md`.
+Next.js with TypeScript, a browser-memory library, stateless extraction and Ask, and a shared Redis AI quota. Gemini is the default model provider. See `docs/ARCHITECTURE.md`.
 
 ## Product purpose
 
@@ -31,9 +31,9 @@ Inspired by Karakeep's bookmarking experience. Retrieval-augmented answers are t
 
 ## MVP scope
 
-- Email/password accounts; each user sees only their own data.
+- One temporary library per loaded tab. The public app opens directly without registration.
 - Save public text web pages and pasted text; duplicate detection; background processing with retries.
-- Hybrid keyword + semantic Find; cited Ask with conversation history.
+- Local keyword Find and cited Ask with conversation history in the active tab.
 - Collections, tags, saved-date filters; edit, delete, retry.
 - "Insufficient data to verify" when the saved material can't support an answer.
 

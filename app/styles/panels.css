@@ -1,0 +1,150 @@
+/* ---------- side panel ---------- */
+
+.panel {
+  width: 440px;
+  max-width: 100%;
+  background: var(--surface);
+  border-left: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 57px);
+  position: sticky;
+  top: 57px;
+  overflow-y: auto;
+  animation: panel-slide 0.16s ease-out;
+}
+
+.panel-backdrop {
+  display: none;
+}
+
+@keyframes panel-slide {
+  from {
+    transform: translateX(40px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 650;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-body {
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.panel-meta {
+  color: var(--ink-muted);
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.passage {
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  font-family: var(--font-reading), "Source Serif 4", Georgia, serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.passage + .passage {
+  border-top: 1px solid var(--rule);
+  border-radius: 0;
+}
+
+.passage.cited {
+  background-image: linear-gradient(var(--mark), var(--mark));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  animation: sweep 0.45s ease-out;
+}
+
+@keyframes sweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+.deleted-note {
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  color: var(--ink-muted);
+}
+
+.detail-form {
+  display: grid;
+  gap: 12px;
+}
+
+.detail-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.detail-form input,
+.detail-form textarea,
+.detail-form select {
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.detail-form textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.form-feedback {
+  font-size: 13px;
+  margin: 0;
+}
+
+.form-feedback.ok {
+  color: var(--ready);
+}
+
+.form-feedback.err {
+  color: var(--failed);
+}
+
+.capture-text {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.capture-text mark.sweep {
+  background-image: linear-gradient(var(--mark), var(--mark));
+  background-repeat: no-repeat;
+  animation: sweep 0.45s ease-out;
+  padding: 0;
+}
+

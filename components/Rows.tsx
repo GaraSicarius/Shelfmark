@@ -2,7 +2,7 @@
 
 import { RotateCcw } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import type { Bookmark, SearchResult } from "./api";
+import type { Bookmark, SearchResult } from "@/data/api";
 import { excerptWithMarks, formatDate } from "./util";
 
 export const STATUS_LABEL: Record<Bookmark["status"], string> = {

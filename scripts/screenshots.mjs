@@ -6,38 +6,14 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
+import { createCollection, saveText } from "./e2e-client.mjs";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const OUT = path.resolve(".data/evidence/screens");
-const EMAIL = `shots-${Date.now()}@test.dev`;
-const PASSWORD = "screenshot-pass-123";
 
-async function api(pathname, { method = "GET", body, cookie } = {}) {
-  const res = await fetch(`${BASE}${pathname}`, {
-    method,
-    headers: {
-      ...(body ? { "content-type": "application/json" } : {}),
-      ...(cookie ? { cookie } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  return res;
-}
-
-function sessionCookie(res) {
-  const raw = res.headers.get("set-cookie") ?? "";
-  const match = /session=([^;]+)/.exec(raw);
-  if (!match) throw new Error("signup did not set a session cookie");
-  return `session=${match[1]}`;
-}
-
-async function seed(cookie) {
-  const col = await api("/api/collections", {
-    method: "POST",
-    cookie,
-    body: { name: "Test collection: courses" },
-  }).then((r) => r.json());
-  const collectionId = col.collection.id;
+async function seed(page) {
+  const collection = "Test collection: courses";
+  await createCollection(page, collection);
 
   const docs = [
     {
@@ -57,26 +33,9 @@ async function seed(cookie) {
     },
   ];
 
-  const ids = [];
-  for (const d of docs) {
-    const res = await api("/api/bookmarks", {
-      method: "POST",
-      cookie,
-      body: { ...d, collectionId },
-    }).then((r) => r.json());
-    ids.push(res.bookmark.id);
+  for (const doc of docs) {
+    await saveText(page, { ...doc, tag: doc.tags.join(", "), collection });
   }
-
-  for (let i = 0; i < 60; i++) {
-    const list = await api("/api/bookmarks", { cookie }).then((r) => r.json());
-    if (list.bookmarks.every((b) => b.status === "ready" || b.status === "failed")) {
-      const failed = list.bookmarks.filter((b) => b.status === "failed");
-      if (failed.length) throw new Error(`bookmarks failed: ${failed[0].error}`);
-      return;
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error("bookmarks did not become ready in time");
 }
 
 async function shot(page, name) {
@@ -84,12 +43,12 @@ async function shot(page, name) {
   console.log(`saved ${name}.png`);
 }
 
-async function capture(browser, { width, height, prefix, cookieValue }) {
+async function capture(browser, { width, height, prefix }) {
   const context = await browser.newContext({ viewport: { width, height } });
-  await context.addCookies([{ name: "session", value: cookieValue, url: BASE }]);
   const page = await context.newPage();
 
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  await seed(page);
   await page.waitForSelector(".rows .row-title", { timeout: 60_000 });
   await shot(page, `${prefix}-library`);
 
@@ -121,23 +80,8 @@ async function capture(browser, { width, height, prefix, cookieValue }) {
   // The panel is full-screen on mobile — close it before driving the page.
   await page.locator(".panel").getByRole("button", { name: "Close panel" }).click();
 
-  // Answered-state render check. This verifies UI rendering only, NOT model
-  // output: POST /api/ask is intercepted and answered with a stub built from
-  // the real citations the server's 503 returned, and every stub string is
-  // prefixed "Test answer:" so it can never be mistaken for model output.
-  const realAsk = await api("/api/ask", {
-    method: "POST",
-    cookie: `session=${cookieValue}`,
-    body: { question: "Is the AWS course free?" },
-  });
-  const realBody = await realAsk.json();
-  const citations = realBody.details?.citations ?? [];
-  if (citations.length === 0) {
-    throw new Error("expected 503 citations from the real ask to stub against");
-  }
+  // Stub the model's numbered citations; the tab maps them to its passages.
   const stubAnswer = {
-    conversationId: "stub",
-    messageId: "stub",
     answer: {
       status: "answered",
       segments: [
@@ -149,7 +93,7 @@ async function capture(browser, { width, height, prefix, cookieValue }) {
         {
           kind: "suggestion",
           text: "Test answer: work through the practice questions first.",
-          citations: citations.length > 1 ? [1, 2] : [1],
+          citations: [1],
         },
         {
           kind: "interpretation",
@@ -169,8 +113,6 @@ async function capture(browser, { width, height, prefix, cookieValue }) {
         "Test answer: what modules does it include?",
         "Test answer: how long does it take?",
       ],
-      citations,
-      retrieval: { semantic: false, passages: citations.length },
     },
   };
   await page.route("**/api/ask", (route) =>
@@ -215,35 +157,10 @@ async function capture(browser, { width, height, prefix, cookieValue }) {
 async function main() {
   await mkdir(OUT, { recursive: true });
 
-  const signup = await api("/api/auth/signup", {
-    method: "POST",
-    body: { email: EMAIL, password: PASSWORD },
-  });
-  if (!signup.ok) throw new Error(`signup failed: HTTP ${signup.status}`);
-  const cookie = sessionCookie(signup);
-  const cookieValue = cookie.split("=")[1];
-  await seed(cookie);
-  console.log(`seeded user ${EMAIL} with 3 ready bookmarks`);
-
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || undefined });
   try {
-    // Login page (unauthenticated, desktop viewport).
-    const loginContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    const loginPage = await loginContext.newPage();
-    await loginPage.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
-    await loginPage.waitForSelector(".login-card", { timeout: 60_000 });
-    await shot(loginPage, "desktop-login");
-    await loginContext.close();
-
-    const mobileLogin = await browser.newContext({ viewport: { width: 390, height: 844 } });
-    const mobileLoginPage = await mobileLogin.newPage();
-    await mobileLoginPage.goto(`${BASE}/login`, { waitUntil: "domcontentloaded" });
-    await mobileLoginPage.waitForSelector(".login-card", { timeout: 60_000 });
-    await shot(mobileLoginPage, "mobile-login");
-    await mobileLogin.close();
-
-    await capture(browser, { width: 1440, height: 900, prefix: "desktop", cookieValue });
-    await capture(browser, { width: 390, height: 844, prefix: "mobile", cookieValue });
+    await capture(browser, { width: 1440, height: 900, prefix: "desktop" });
+    await capture(browser, { width: 390, height: 844, prefix: "mobile" });
   } finally {
     await browser.close();
   }

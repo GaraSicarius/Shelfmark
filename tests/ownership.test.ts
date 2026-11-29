@@ -4,10 +4,11 @@ import {
   deleteBookmark,
   patchBookmark,
   retryBookmark,
-} from "@/lib/bookmarks";
-import { query } from "@/lib/db";
-import { getBookmarkRow } from "@/lib/library";
-import { ask, readConversation } from "@/lib/rag";
+} from "@/data/bookmarks";
+import { query } from "@/data/db";
+import { getBookmarkRow } from "@/data/library";
+import { ask } from "@/lib/rag";
+import { readConversation } from "@/data/conversations";
 import { createCollection, createUser } from "./helpers";
 
 const is404 = (r: unknown) => r instanceof Response && r.status === 404;

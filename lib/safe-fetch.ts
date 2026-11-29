@@ -2,36 +2,10 @@ import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
+import { decodeBody } from "./decodeBody";
+import { SafeFetchError } from "./safe-fetch-error";
 
-export type SafeFetchErrorCode =
-  | "blocked"
-  | "bad_protocol"
-  | "auth"
-  | "too_large"
-  | "bad_content_type"
-  | "timeout"
-  | "network"
-  | "too_many_redirects";
-
-const PERMANENT_CODES = new Set<SafeFetchErrorCode>([
-  "blocked",
-  "bad_protocol",
-  "auth",
-  "too_large",
-  "bad_content_type",
-]);
-
-export class SafeFetchError extends Error {
-  readonly code: SafeFetchErrorCode;
-  constructor(code: SafeFetchErrorCode, message: string) {
-    super(message);
-    this.name = "SafeFetchError";
-    this.code = code;
-  }
-  get permanent(): boolean {
-    return PERMANENT_CODES.has(this.code);
-  }
-}
+export { SafeFetchError, type SafeFetchErrorCode } from "./safe-fetch-error";
 
 const BLOCKED_MESSAGE = "This address is not reachable from this app.";
 const AUTH_MESSAGE =
@@ -265,31 +239,6 @@ function requestOnce(url: URL, policy: FetchPolicy, deadline: number): Promise<H
     }, remaining);
     req.end();
   });
-}
-
-function charsetFromHeader(header: string): string | null {
-  const match = /charset\s*=\s*"?([a-zA-Z0-9._-]+)"?/i.exec(header);
-  return match ? match[1] : null;
-}
-
-function sniffMetaCharset(buf: Buffer): string | null {
-  const head = buf.subarray(0, 2048).toString("latin1");
-  const match = /<meta[^>]+charset\s*=\s*["']?\s*([a-zA-Z0-9._-]+)/i.exec(head);
-  return match ? match[1] : null;
-}
-
-// Honors the declared charset (header first, then a <meta charset> in the
-// first 2 KB of HTML); anything unknown falls back to utf-8.
-function decodeBody(buf: Buffer, contentTypeHeader: string, mime: string): string {
-  const label =
-    charsetFromHeader(contentTypeHeader) ??
-    (mime === "text/html" || mime === "application/xhtml+xml" ? sniffMetaCharset(buf) : null) ??
-    "utf-8";
-  try {
-    return new TextDecoder(label).decode(buf);
-  } catch {
-    return new TextDecoder("utf-8").decode(buf);
-  }
 }
 
 export async function fetchWithPolicy(rawUrl: string, policy: FetchPolicy): Promise<SafeFetchResult> {

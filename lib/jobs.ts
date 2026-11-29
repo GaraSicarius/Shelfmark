@@ -1,7 +1,9 @@
+import { normalizeWhitespace } from "@/lib/captureText";
+export { normalizeWhitespace } from "@/lib/captureText";
 import { createHash } from "node:crypto";
 import { embedTexts } from "@/lib/ai";
 import { chunkText } from "@/lib/chunk";
-import { query, transaction } from "@/lib/db";
+import { query, transaction } from "@/data/db";
 import { apiError } from "@/lib/errors";
 import { extractReadable } from "@/lib/extract";
 import { safeFetch, SafeFetchError } from "@/lib/safe-fetch";
@@ -60,15 +62,6 @@ async function pump(): Promise<void> {
         void pump();
       });
   }
-}
-
-export function normalizeWhitespace(raw: string): string {
-  return raw
-    .replace(/\r\n?/g, "\n")
-    .replace(/[ \t]+/g, " ")
-    .replace(/ *\n */g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
 }
 
 export function contentHash(text: string): string {

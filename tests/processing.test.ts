@@ -11,10 +11,10 @@ vi.mock("@/lib/ai", async () => {
 });
 
 import { embedTexts } from "@/lib/ai";
-import { createBookmark, retryBookmark } from "@/lib/bookmarks";
-import { query } from "@/lib/db";
+import { createBookmark, retryBookmark } from "@/data/bookmarks";
+import { query } from "@/data/db";
 import { processBookmark } from "@/lib/jobs";
-import { getBookmarkRow, semanticIndexedSet } from "@/lib/library";
+import { getBookmarkRow, semanticIndexedSet } from "@/data/library";
 import { createUser, waitForStatus } from "./helpers";
 
 const longText =

@@ -2,8 +2,8 @@
 
 import { ChevronRight, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { Answer, Citation } from "./api";
-import type { Exchange } from "./types";
+import type { Answer, Citation } from "@/data/api";
+import type { Exchange } from "@/data/libraryState";
 import { formatDate } from "./util";
 
 function CiteTabs({

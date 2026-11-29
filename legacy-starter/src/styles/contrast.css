@@ -1,0 +1,109 @@
+/* Keep secondary text readable on the pale surfaces. */
+:root {
+  --muted: #71647e;
+  caret-color: var(--purple);
+  scrollbar-color: #c4b2db #f9f8fc;
+}
+.page-heading p,
+.section-heading > span,
+.workspace-footer,
+.canvas-note p,
+.blank-label,
+.nav-heading,
+.workspace-name div > span,
+.user-profile div > span,
+.breadcrumb,
+.story-footer,
+.login-footnote,
+.demo-note,
+.password-label span,
+.divider {
+  color: #776782;
+}
+.nav-link,
+.logout-link,
+.starter-note p,
+.canvas-note strong {
+  color: #75617f;
+}
+input::placeholder {
+  color: #807087;
+}
+.story-copy h1 {
+  letter-spacing: -0.035em;
+}
+.brand {
+  letter-spacing: -0.035em;
+}
+.workspace-illustration {
+  box-shadow: none;
+}
+.mobile-signout {
+  display: none;
+}
+.form-intro,
+.page-heading p {
+  font-size: 13px;
+}
+.section-heading h2 {
+  font-size: 13px;
+}
+.nav-link {
+  font-size: 13px;
+}
+.demo-note {
+  font-size: 11px;
+}
+.login-form-wrap label {
+  font-size: 13px;
+}
+.login-form-wrap input {
+  font-size: 13px;
+}
+@media (max-width: 800px) {
+  .app-shell {
+    display: block;
+  }
+  .sidebar {
+    position: relative;
+    inset: auto;
+    transform: none;
+    transition: none;
+    width: 100%;
+    padding: 20px 18px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-brand {
+    padding: 0 3px 17px;
+  }
+  .mobile-signout {
+    display: inline-flex;
+  }
+  .sidebar .workspace-name,
+  .sidebar .nav-heading,
+  .sidebar-bottom {
+    display: none;
+  }
+  .sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .nav-link {
+    flex-direction: column;
+    gap: 7px;
+    padding: 10px 3px;
+    font-size: 10px;
+    min-height: 60px;
+  }
+  .nav-active-dot {
+    display: none;
+  }
+  .topbar {
+    height: 54px;
+  }
+  .page-content {
+    padding-top: 25px;
+  }
+}
