@@ -1,74 +1,190 @@
 # Shelfmark
 
-Save a public webpage or pasted text, find it again, and ask questions about the passages you saved. Shelfmark opens directly without an account.
+A small reading workspace for the pages you want to come back to.
 
-## What stays in this tab
+Save a public webpage or paste some text, organize it into collections, and find what you need. You can also ask questions about your saved content and follow citations back to the passages behind an answer.
 
-Each tab starts empty and keeps its bookmarks, collections, tags, and conversations in page memory. Opening another tab, duplicating the tab, refreshing, or closing it gives you a fresh library. Switching between open tabs keeps each active library intact.
+Open it and start saving. No account needed.
 
-**Restore closed tab** can reopen the URL. Shelfmark has no saved library for the browser to reload. A browser may also resume a live page from its back/forward cache, so Shelfmark forces a fresh load when it receives a cached-page restore event. Browsers control tab restoration and memory reclamation. Closing a tab does not guarantee immediate erasure of browser or operating-system memory. [MDN on page restore events](https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event)
+> **Your library is temporary.** Everything belongs to the current tab. Refreshing or closing the page clears its bookmarks, collections, tags, and conversations.
 
-Pasted saves, edits, deletes, and keyword Find run locally. Saving a URL sends the URL to Shelfmark for extraction. Ask sends the question, the previous question in that thread when applicable, and up to six matching passages with source titles, domains, and capture dates. The configured model provider receives that material. Shelfmark keeps the answer and source links in the tab and does not save visitor content on the server.
+## Contents
+
+- [What you can do](#what-you-can-do)
+- [Run locally](#run-locally)
+- [Enable AI answers](#enable-ai-answers)
+- [Deploy on Vercel](#deploy-on-vercel)
+- [How your data is handled](#how-your-data-is-handled)
+- [Development](#development)
+- [FAQ](#faq)
+
+## What you can do
+
+- **Save pages or text.** Capture readable content from a public URL or paste something directly.
+- **Keep things together.** Group bookmarks into collections and add tags.
+- **Find a passage.** Search by keyword and narrow results by collection, tag, or saved date.
+- **Choose a date range.** Use the sidebar calendar to select one day or a range.
+- **Ask about your reading.** Get answers based on matching saved passages, with citations you can open.
+- **Continue a conversation.** Revisit questions from the sidebar or start a fresh one with **New question**.
+
+Each tab has its own library, so you can keep separate reading sessions open at the same time.
 
 ## Run locally
 
-Use Node.js 22.18 or newer.
+You'll need Node.js 22.18 or newer.
 
 ```sh
+git clone https://github.com/GaraSicarius/Shelfmark.git
+cd Shelfmark
 npm ci
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. Save and Find work with no environment variables. Ask can show matching passages when generation is unavailable and reports insufficient evidence when it finds none.
+Open [localhost:3000](http://127.0.0.1:3000).
 
-## Vercel environment variables
+You can save content and use Find right away. To generate AI answers, configure a model provider and the shared request counter below.
 
-The public deployment requires no database connection or access gateway. In **Project Settings → Environment Variables**, add the following only if you want to enable AI generation. Use server-side values without the `NEXT_PUBLIC_` prefix. Environment changes apply to the next deployment. [Vercel environment variables](https://vercel.com/docs/environment-variables)
+## Enable AI answers
 
-| Variable | Value |
+Create a `.env.local` file in the repository root using `.env.example` as a guide.
+
+```dotenv
+GOOGLE_GENERATIVE_AI_API_KEY=your_gemini_key
+UPSTASH_REDIS_REST_URL=your_upstash_rest_url
+UPSTASH_REDIS_REST_TOKEN=your_upstash_rest_token
+
+# Optional
+SHELFMARK_AI_DAILY_LIMIT=30
+```
+
+Keep these credentials on the server. Environment variable names must use the names shown here, without a `NEXT_PUBLIC_` prefix.
+
+| Variable | Purpose |
 | --- | --- |
-| `GOOGLE_GENERATIVE_AI_API_KEY` | Gemini API key. Use this or an AI Gateway key. |
-| `AI_GATEWAY_API_KEY` | Optional alternative to Gemini. Gateway OIDC is also supported where configured. |
-| `AI_MODEL` | Optional. Defaults to `gemini-3.5-flash-lite` with Gemini or `openai/gpt-5.4-mini` with AI Gateway. |
-| `UPSTASH_REDIS_REST_URL` | REST endpoint of an Upstash Redis database used for the shared AI counter. |
-| `UPSTASH_REDIS_REST_TOKEN` | Write-capable REST token for that database. |
-| `SHELFMARK_AI_DAILY_LIMIT` | Optional whole number from 1 to 200. Defaults to 30 model calls per UTC day across instances sharing the same Redis database. |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Enables Gemini generation. |
+| `AI_GATEWAY_API_KEY` | An alternative provider credential for Vercel AI Gateway. |
+| `AI_MODEL` | Overrides the model used for answers. |
+| `UPSTASH_REDIS_REST_URL` | Upstash REST endpoint for the shared request counter. |
+| `UPSTASH_REDIS_REST_TOKEN` | Write-capable credential for that counter. |
+| `SHELFMARK_AI_DAILY_LIMIT` | Daily model call limit, from 1 to 200. Defaults to 30. |
 
-AI stays disabled without quota credentials, and quota service failures block model calls. Redis stores only the date and count. The counter resets at midnight UTC and every reserved call counts, including provider failures. Each call allows up to six 1,000-character passages and 1,200 output tokens, with a 20-second deadline and no automatic model retries. Set a provider-side spending limit where available for a separate billing safeguard. [Upstash REST credentials](https://upstash.com/docs/redis/features/restapi)
+The current model defaults are `gemini-3.5-flash-lite` for Gemini and `openai/gpt-5.4-mini` for AI Gateway. Gateway OIDC authentication is also supported where configured.
 
-Use the same values in `.env.local` for local AI testing. Leave the paid configuration off Preview unless you want those builds to run it too. Previews using the same Redis database share its daily budget.
+### Request limits
 
-## Existing data
+The default allowance is **30 model calls per UTC day**, shared by deployments using the same Redis database. Reserved calls count even if the model provider returns an error.
 
-The public app has no database-backed library routes. Existing database files, rows, and migrations stay intact and are excluded from the public UI. Keep the database or its backup separately. There is no public data migration. The existing migration command and database tests are retained for legacy data maintenance.
+Each request sends up to six matching passages, capped at 1,000 characters each. Answers have a 1,200-token output limit and a 20-second deadline.
 
-## Verify before publishing
+Generation requires working quota credentials. If the counter is unavailable, Shelfmark blocks the model request. Ask can still show matching passages when generation is unavailable, and reports insufficient evidence when it finds none.
+
+## Deploy on Vercel
+
+1. Import this repository into Vercel.
+2. Select **Import single project** for the Next.js application.
+3. Keep the root directory set to `./` and the framework preset set to **Next.js**.
+4. Add the server environment variables above if you want AI answers.
+5. Deploy.
+
+The public library works without a database connection. Upstash is used for the shared AI request counter.
+
+Environment variable changes apply to the next deployment. Preview and Production deployments share the daily allowance if they use the same Redis credentials.
+
+## How your data is handled
+
+Bookmarks, collections, tags, and conversations live in the current page's memory.
+
+- Opening or duplicating a tab starts a separate, empty library.
+- Switching between open tabs keeps their active libraries available.
+- Refreshing or closing a page clears its library.
+- Restoring a closed tab reopens the URL without a saved library to load.
+
+Shelfmark also reloads pages restored through the browser's back/forward cache. Browser and operating-system memory cleanup happens on their own schedules, so closing a tab does not guarantee immediate memory erasure.
+
+### What leaves your browser?
+
+Pasted saves, edits, deletion, and keyword searches run locally.
+
+Saving a URL sends that URL to the server so it can extract the page's readable content.
+
+Ask sends your question, the previous question in the thread when relevant, and up to six matching passages. Those passages can include source titles, domains, and capture dates. The configured model provider receives this material to generate an answer.
+
+Shelfmark keeps the library and conversation history in the tab. The shared Redis counter stores the date and request count.
+
+## Development
+
+### Checks
 
 ```sh
 npm run typecheck
 npm run lint
 npm test
 npm run build
+```
+
+For the browser checks, install Chromium once:
+
+```sh
 npx playwright install chromium
 ```
 
-With `npm run dev` running in another terminal:
+Start the development server, then run this in another terminal:
 
 ```sh
 node scripts/e2e-flows.mjs http://127.0.0.1:3000
 ```
 
-The browser check uses two tabs and a stubbed model reply to verify isolation, citations, edits, deletion and conversation history. To check live AI after configuring a model and quota service, open two tabs and save different passages. Run Find and Ask in each, open a citation, and verify that a third tab starts empty.
+The browser checks cover separate tab libraries, citations, editing, deletion, and conversation history using a stubbed model response. Live model generation and Upstash credentials need a separate check with your deployment configuration.
 
-After reviewing, configure the desired environments in Vercel and publish the reviewed code when ready. If the existing project has deployment protection enabled on the production domain, adjust that setting only when you intend to make the new version public. Keep any older deployment with database-backed library routes private.
+### Project structure
 
-## Where to work
+```text
+app/          Next.js routes, API endpoints, and styles
+ui/pages/     Application screens
+components/   Shared interface components
+data/         Browser library state, saving, search, and history
+lib/          Extraction, AI, validation, and shared processing
+tests/        Automated tests
+scripts/      Browser checks and maintenance scripts
+docs/         Architecture, API, and evaluation notes
+```
 
-- `ui/pages/` contains screens and `app/` contains the Next.js route entry points and styles.
-- `components/` contains shared UI.
-- `data/tab*.ts` contains the browser library, saving, search, and history.
-- `lib/` contains shared processing, extraction, AI, and request validation.
+Before adding a file, look for an existing place for it. Keep each authored file focused on one job and under 300 lines.
 
-Before adding a file, check for an existing home. Give each authored file one job and keep it under 300 lines. Dependency lockfiles are generated by npm.
+Older database modules and migrations remain available for maintaining existing data and running regression tests. The public interface uses the temporary browser library.
 
-See [architecture](docs/ARCHITECTURE.md), [public API](docs/API.md), and [evaluation](docs/EVALUATION.md).
+More details are available in the [architecture](docs/ARCHITECTURE.md), [API](docs/API.md), and [evaluation](docs/EVALUATION.md) documents.
+
+## FAQ
+
+### Do I need an account?
+
+You can open Shelfmark and start saving immediately.
+
+### Can another visitor see my bookmarks?
+
+Each tab has its own library. Other visitors and other tabs have separate libraries.
+
+### Will my bookmarks be there tomorrow?
+
+The library lasts for the current page session. Refreshing or closing the page clears it. Keep an original copy of anything you want to save long term.
+
+### Can I use it without an AI key?
+
+Yes. Saving, organizing, editing, and keyword Find work without a model key. Generating AI answers requires a configured provider and Upstash quota credentials.
+
+### Why does Ask say there isn't enough evidence?
+
+Ask looks for relevant passages in your saved content. Try saving a page that covers the topic or asking a more specific question.
+
+### Do tags and dates also filter Ask?
+
+Tags and saved dates filter Find. Ask uses the selected collection, or the whole library when no collection is selected.
+
+### Why has AI generation stopped?
+
+The shared daily allowance may have been reached, or the model provider or quota service may be unavailable. Check the message in the app and your deployment configuration.
+
+### Can I save any URL?
+
+Shelfmark extracts readable content from public webpages. Pages that require login, block automated requests, or rely heavily on client-side rendering may fail to capture. You can paste the text instead.
