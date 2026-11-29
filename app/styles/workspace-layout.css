@@ -46,8 +46,8 @@
 
 .main {
   width: min(100%, 1080px);
-  margin-inline: auto;
-  padding: clamp(28px, 5vw, 64px) clamp(20px, 4vw, 56px) 64px;
+  margin-inline: 0;
+  padding: 24px clamp(20px, 2.5vw, 36px) 64px;
   min-width: 0;
 }
 

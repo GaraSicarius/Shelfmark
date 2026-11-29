@@ -1,3 +1,4 @@
+import { MessageSquare, Plus } from "lucide-react";
 import type { ConversationSummary } from "@/data/api";
 
 export default function RecentQuestions({
@@ -18,7 +19,7 @@ export default function RecentQuestions({
               className="rail-link"
               onClick={() => onOpenConversation(c.id)}
             >
-              <span className="rail-name">{c.title ?? "Question"}</span>
+              <MessageSquare size={15} aria-hidden="true" /><span className="rail-name">{c.title ?? "Question"}</span>
             </button>
           </li>
         ))}
@@ -29,7 +30,7 @@ export default function RecentQuestions({
         ) : null}
       </ul>
       <button type="button" className="btn ghost small" onClick={onNewQuestion}>
-        New question
+        <Plus size={15} aria-hidden="true" /> New question
       </button>
     </div>
   );

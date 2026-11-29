@@ -1,9 +1,10 @@
 "use client";
 
-import { Check, Pencil, Trash2, X } from "lucide-react";
+import { AlertCircle, Bookmark, Check, Folder, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import type { Collection, ConversationSummary, Tag } from "@/data/api";
 import type { Filters, Mode } from "@/data/libraryState";
+import SavedDateFilter from "./SavedDateFilter";
 import RecentQuestions from "./RecentQuestions";
 
 interface RailProps {
@@ -93,21 +94,23 @@ export default function Rail({
           <li className="rail-item">
             <button
               type="button"
+              aria-pressed={filters.view === "all" && !hasFilters}
               className={`rail-link${filters.view === "all" && !hasFilters ? " active" : ""}`}
               onClick={() =>
                 onFilters({ view: "all", collectionId: null, tags: [], from: "", to: "" })
               }
             >
-              <span className="rail-name">All</span>
+              <Bookmark size={16} aria-hidden="true" /><span className="rail-name">All bookmarks</span>
             </button>
           </li>
           <li className="rail-item">
             <button
               type="button"
               className={`rail-link${filters.view === "failed" ? " active" : ""}`}
+              aria-pressed={filters.view === "failed"}
               onClick={() => onFilters({ ...filters, view: "failed" })}
             >
-              <span className="rail-name">Failed</span>
+              <AlertCircle size={16} aria-hidden="true" /><span className="rail-name">Capture issues</span>
               <span className="rail-count">{failedCount}</span>
             </button>
           </li>
@@ -192,6 +195,7 @@ export default function Rail({
                   <button
                     type="button"
                     className={`rail-link${filters.collectionId === c.id ? " active" : ""}`}
+                    aria-pressed={filters.collectionId === c.id}
                     onClick={() =>
                       onFilters({
                         ...filters,
@@ -199,7 +203,7 @@ export default function Rail({
                       })
                     }
                   >
-                    <span className="rail-name">{c.name}</span>
+                    <Folder size={15} aria-hidden="true" /><span className="rail-name">{c.name}</span>
                     <span className="rail-count">{c.count}</span>
                   </button>
                   <button
@@ -244,7 +248,7 @@ export default function Rail({
           </form>
         ) : (
           <button type="button" className="btn ghost small" onClick={() => setCreating(true)}>
-            New collection
+            <Plus size={15} aria-hidden="true" /> New collection
           </button>
         )}
         {error ? <p className="rail-note">{error}</p> : null}
@@ -270,27 +274,7 @@ export default function Rail({
         </div>
       ) : null}
 
-      <div className="rail-section">
-        <h2 className="rail-heading">Saved date</h2>
-        <div className="date-fields">
-          <label>
-            From
-            <input
-              type="date"
-              value={filters.from}
-              onChange={(e) => onFilters({ ...filters, from: e.target.value })}
-            />
-          </label>
-          <label>
-            To
-            <input
-              type="date"
-              value={filters.to}
-              onChange={(e) => onFilters({ ...filters, to: e.target.value })}
-            />
-          </label>
-        </div>
-      </div>
+      <SavedDateFilter filters={filters} onFilters={onFilters} />
 
       <RecentQuestions {...{ conversations, onOpenConversation, onNewQuestion }} />
     </div>
